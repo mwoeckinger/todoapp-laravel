@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Todo-App
+  description:  API Spezifikation der Todo-App
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api
+    description: Laravel lokal (Sanctum)
+  - url: http://localhost:8080/api
+    description: Spring Boot lokal (JWT)
+  - url: https://api.laravel.meineapp.de
+    description: Laravel VM (Sanctum)
+  - url: https://api.spring.meineapp.de
+    description: Spring Boot VM (JWT)
+  - url: http://localhost:3000/api
+    description: Mockoon
+paths:
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string, description: JWT bei Spring; bei Laravel evtl. leer (Cookie) }
+
+  /todos:
+    get:
+      summary: Alle Todos des eingeloggten Users
+      security:
+        - bearerAuth: []     # Spring (JWT)
+        - cookieAuth: []     # Laravel (Sanctum Cookie)
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Todo' }
+        '401': { description: Nicht eingeloggt }
+    post:
+      summary: Todo anlegen
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TodoCreate' }
+      responses:
+        '201': { description: Erstellt }
+
+  /todos/{id}:
+    put:
+      summary: Todo ändern
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TodoUpdate' }
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Todo löschen
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Gelöscht }
+
+components:
+  securitySchemes:
+    bearerAuth:        # für Spring Boot
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookieAuth:        # für Laravel Sanctum (Cookie + CSRF)
+      type: apiKey
+      in: cookie
+      name: XSRF-TOKEN
+
+  schemas:
+    Todo:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        dueDate: { type: string, format: date-time, nullable: true }
+        done: { type: boolean }
+    TodoCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        dueDate: { type: string, format: date-time, nullable: true }
+    TodoUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        dueDate: { type: string, format: date-time, nullable: true }
+        done: { type: boolean }

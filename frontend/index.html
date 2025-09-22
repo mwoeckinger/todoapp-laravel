@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>Übersicht</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<!-- Header / Nav -->
+<header>
+  <nav class="navbar navbar-expand navbar-dark bg-dark shadow-sm mb-4 nav-underline">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img src="assets/logo.png" alt="Logo" width="64" height="64" class="d-inline-block align-text-top">
+      </a>
+
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link active " href="index.html">Übersicht</a></li>
+        <li class="nav-item"><a class="nav-link" href="profile.html">Profil</a></li>
+        <li id="adminLink" class="nav-item">
+          <a class="btn btn-outline-light ms-3" href="admin.html">
+            <i class="bi bi-gear me-1"></i> Admin-Bereich
+          </a>
+        </li>
+      </ul>
+
+      <span id="currentUser" class="navbar-text m-3"></span>
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <button class="btn btn-outline-secondary" id="btnLogout">Logout</button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<!-- Main -->
+<main class="flex-fill">
+  <div class="container mb-5">
+
+  <div class="alert alert-danger text-start d-none" id="errorBox">
+    <ul class="mb-0">
+      <li id="errorLabel"></li>
+    </ul>
+  </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-sm-12">
+        <!-- Heading + Add button -->
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 class="mb-0">Hi <span id="userLabel"></span>!</h2>
+          <div>
+          <button id="btnShowDone" class="btn btn-outline-success bi-check2-circle" data-bs-toggle="modal" ></button>
+          <button id="btnNewTodo" class="btn btn-primary bi-plus-circle" data-bs-toggle="modal" >
+          </button>
+          </div>
+        </div>
+
+        <!-- Feedback -->
+        <p id="msg" class="text-muted small"></p>
+
+        <table class="table table-striped table-hover align-middle fs-5">
+          <thead class="table-dark danger ">
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Titel</th>
+            <th scope="col">Fällig am</th>
+<!--            <th scope="col">Status</th>-->
+            <th scope="col"></th>
+          </tr>
+          </thead>
+          <tbody id="todoTableBody">
+<!--   hier stand vorher reihe-->
+          </tbody>
+        </table>
+        <!-- Pagination -->
+        <nav aria-label="ToDo pagination" class="d-flex justify-content-between align-items-center">
+          <div id="pagination-info" class="text-muted small">
+            <!-- z.B. "Seite 2 von 8 • Einträge 11–20 von 76" -->
+          </div>
+
+          <ul id="pagination" class="pagination mb-0">
+            <li class="page-item" id="page-prev">
+              <a class="page-link" href="#" aria-label="Vorherige">
+                <span aria-hidden="true">&laquo;</span>
+              </a>
+            </li>
+
+            <!-- Dynamische Seitenzahlen kommen hierhin -->
+            <!-- Beispiel (kannst du server-/clientseitig generieren):
+            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            -->
+
+            <li class="page-item" id="page-next">
+              <a class="page-link" href="#" aria-label="Nächste">
+                <span aria-hidden="true">&raquo;</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-3 mt-auto">
+  <div class="container text-center">
+    <p class="mb-0">&copy; 2025 Michael Wöckinger</p>
+  </div>
+</footer>
+<!-- Modal: ToDo -->
+<div class="modal fade" id="todoModal" tabindex="-1" aria-labelledby="todoModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="todoModalLabel" class="modal-title">Neues ToDo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
+      </div>
+
+      <form id="todoForm" class="needs-validation" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="todoId"> <!-- versteckt: für Bearbeiten -->
+
+          <div class="mb-3">
+            <label for="todoTitle" class="form-label">Titel</label>
+            <input id="todoTitle" class="form-control" placeholder="Neues ToDo..." required>
+            <div class="invalid-feedback">Bitte einen Titel eingeben.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="dueDate" class="form-label">Fällig bis</label>
+            <input id="dueDate" type="date" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="priority" class="form-label">Priorität</label>
+            <select id="priority" class="form-select" required>
+              <option value="low">Niedrig</option>
+              <option value="medium" selected>Mittel</option>
+              <option value="high">Hoch</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnCancelTodo" type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Abbrechen</button>
+          <button id="btnSaveTodo" type="submit" class="btn btn-primary">Hinzufügen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="scripts/views/index.js" defer></script>
+</body>
+</html>
